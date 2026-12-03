@@ -43,7 +43,7 @@ projeto-grupo03/
 │   ├── tratados/      # pedidos_integrado.csv e itens_integrado.csv
 │   └── projeto.db     # (CP2)
 ├── notebooks/
-│   ├── 01_extracao_integracao.ipynb   # CP1: extração, limpeza, chaves e merges validados
+│   ├── 01_extracao_integracao.ipynb   # CP1: extração, limpeza, chaves e junções (merge, join, concat)
 │   ├── 02_etl_sql.ipynb               # (CP2)
 │   └── 03_eda_visualizacao.ipynb      # (CP3)
 ├── sql/consultas.sql                  # (CP2)
@@ -55,7 +55,7 @@ projeto-grupo03/
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate   |   Linux/Mac: source .venv/bin/activate
+# Windows: .venv\Scripts\activate | Bash/Zsh: source .venv/bin/activate | Fish: source .venv/bin/activate.fish
 pip install -r requirements.txt
 jupyter notebook notebooks/01_extracao_integracao.ipynb   # Kernel → Restart & Run All
 ```
@@ -64,7 +64,7 @@ O notebook lê os arquivos de `dados/brutos/` com caminhos relativos e grava o r
 
 ## Status
 
-- [x] **CP1:** fontes escolhidas, extraídas e limpas; chaves harmonizadas; merges com `indicator=True` e `validate=`; linhas antes/depois e registros sem par explicados.
+- [x] **CP1:** fontes escolhidas, extraídas e limpas; chaves harmonizadas; junções (`merge` `left`/`inner`, `join` e `concat`) validadas com `indicator=True` e `validate=`; linhas antes/depois e registros sem par explicados.
 - [ ] CP2: banco SQLite e consultas
 - [ ] CP3: perguntas, hipóteses e rascunho do painel
 - [ ] Entrega final: resumo executivo e vídeo do pitch (link aqui)
