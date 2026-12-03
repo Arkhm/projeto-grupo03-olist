@@ -7,13 +7,18 @@ Tabela final: `dados/tratados/pedidos_integrado.csv` (1 linha por pedido, 99.441
 | order_id | texto | olist_orders | Identificador do pedido (chave) |
 | order_status | texto | olist_orders | Situação do pedido (delivered, canceled…) |
 | order_purchase_timestamp | data/hora | olist_orders | Momento da compra |
+| order_approved_at | data/hora | olist_orders | Aprovação do pagamento |
+| order_delivered_carrier_date | data/hora | olist_orders | Entrega à transportadora |
 | order_delivered_customer_date | data/hora | olist_orders | Entrega ao cliente |
 | order_estimated_delivery_date | data | olist_orders | Data prometida de entrega |
 | atraso_dias | inteiro | calculada | Entrega − data prometida, em dias (positivo = atrasou) |
 | atrasado | booleano | calculada | `atraso_dias > 0` |
 | review_score | inteiro (1–5) | olist_order_reviews | Nota da avaliação mais recente do pedido |
+| review_creation_date | data/hora | olist_order_reviews | Envio da pesquisa de avaliação ao cliente |
 | customer_id | texto | olist_customers | Cliente do pedido |
 | customer_unique_id | texto | olist_customers | Pessoa (repete quando o cliente volta a comprar) |
+| customer_zip_code_prefix | texto (5 dígitos) | olist_customers | Prefixo do CEP do cliente (zero à esquerda restaurado) |
+| customer_city | texto | olist_customers | Cidade do cliente |
 | customer_state | texto (UF) | olist_customers | UF do cliente |
 | uf_nome | texto | IBGE | Nome da UF do cliente |
 | regiao | texto | IBGE | Região do cliente |
@@ -22,6 +27,28 @@ Tabela final: `dados/tratados/pedidos_integrado.csv` (1 linha por pedido, 99.441
 | valor_frete | decimal (R$) | olist_order_items (agregado) | Soma dos fretes |
 | categoria / categoria_en | texto | olist_products + tradução | Categoria do 1º item (PT / EN) |
 | seller_state / seller_regiao | texto | olist_sellers + IBGE | UF e região do vendedor do 1º item |
+
+Tabela de itens: `dados/tratados/itens_integrado.csv` (1 linha por item de pedido, 112.650 linhas).
+
+| Coluna | Tipo | Origem | Descrição |
+|---|---|---|---|
+| order_id | texto | olist_order_items | Pedido do item (chave para `pedidos_integrado`) |
+| order_item_id | inteiro | olist_order_items | Número sequencial do item dentro do pedido |
+| product_id | texto | olist_order_items | Produto vendido (chave para produtos) |
+| seller_id | texto | olist_order_items | Vendedor do item (chave para vendedores) |
+| shipping_limit_date | data/hora | olist_order_items | Prazo para o vendedor despachar o item |
+| price | decimal (R$) | olist_order_items | Preço do item |
+| freight_value | decimal (R$) | olist_order_items | Frete do item |
+| product_category_name | texto | olist_products | Categoria em português (`sem_categoria` quando ausente) |
+| product_category_name_english | texto | tradução das categorias | Categoria em inglês (usa o nome em PT quando não há tradução) |
+| product_name_length / product_description_length | inteiro | olist_products | Tamanho do nome e da descrição (colunas `lenght` renomeadas) |
+| product_photos_qty | inteiro | olist_products | Quantidade de fotos do anúncio |
+| product_weight_g | decimal (g) | olist_products | Peso do produto |
+| product_length_cm / product_height_cm / product_width_cm | decimal (cm) | olist_products | Dimensões do produto |
+| seller_zip_code_prefix | texto (5 dígitos) | olist_sellers | Prefixo do CEP do vendedor (zero à esquerda restaurado) |
+| seller_city | texto | olist_sellers | Cidade do vendedor (minúsculas, sem acento) |
+| seller_state | texto (UF) | olist_sellers | UF do vendedor |
+| seller_uf_nome / seller_regiao | texto | IBGE | Nome da UF e região do vendedor |
 
 ## Banco SQLite (CP2): `dados/projeto.db`
 
