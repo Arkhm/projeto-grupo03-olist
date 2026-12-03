@@ -41,12 +41,12 @@ projeto-grupo03/
 ├── dados/
 │   ├── brutos/        # CSVs da Olist + JSON da API do IBGE
 │   ├── tratados/      # pedidos_integrado.csv e itens_integrado.csv
-│   └── projeto.db     # (CP2)
+│   └── projeto.db     # CP2: banco SQLite (estados, pedidos, itens)
 ├── notebooks/
 │   ├── 01_extracao_integracao.ipynb   # CP1: extração, limpeza, chaves e merges validados
-│   ├── 02_etl_sql.ipynb               # (CP2)
+│   ├── 02_etl_sql.ipynb               # CP2: cria o projeto.db, valida a carga e roda as consultas
 │   └── 03_eda_visualizacao.ipynb      # (CP3)
-├── sql/consultas.sql                  # (CP2)
+├── sql/consultas.sql                  # CP2: consultas Q1–Q6 da pergunta-guia
 ├── figuras/
 └── docs/dicionario_dados.md
 ```
@@ -58,13 +58,28 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/Mac: source .venv/bin/activate
 pip install -r requirements.txt
 jupyter notebook notebooks/01_extracao_integracao.ipynb   # Kernel → Restart & Run All
+jupyter notebook notebooks/02_etl_sql.ipynb               # depois do 01
 ```
 
-O notebook lê os arquivos de `dados/brutos/` com caminhos relativos e grava o resultado em `dados/tratados/`.
+O notebook 01 lê os arquivos de `dados/brutos/` com caminhos relativos e grava o resultado em `dados/tratados/`. O 02 lê `dados/tratados/`, recria `dados/projeto.db` e executa as consultas de `sql/consultas.sql`.
+
+## Primeiros resultados (CP2)
+
+Base: 95.824 pedidos entregues e avaliados.
+
+| Entrega | Pedidos | Nota média | Notas 1 ou 2 |
+|---|---|---|---|
+| No prazo | 89.443 | 4,29 | 9,3% |
+| Atrasado | 6.381 | 2,27 | 62,4% |
+
+- **Sim, o atraso derruba a nota:** cerca de 2 pontos a menos. Com 8 dias ou mais de atraso, ~80% das notas são 1 ou 2.
+- **Estados:** a taxa de atraso é maior no Nordeste (AL 20,8%, MA 17,1%, SE 15,0%) e menor em PR, SP e MG (~4–4,5%).
+- **Categorias:** áudio (11,7%), casa_conforto (9,5%), móveis de escritório e bebês (8,0%) lideram em atraso.
+- **Distância:** quando vendedor e cliente estão em regiões diferentes, a entrega leva 16,0 dias, contra 10,4 dias na mesma região.
 
 ## Status
 
 - [x] **CP1:** fontes escolhidas, extraídas e limpas; chaves harmonizadas; merges com `indicator=True` e `validate=`; linhas antes/depois e registros sem par explicados.
-- [ ] CP2: banco SQLite e consultas
+- [x] **CP2:** banco SQLite com PK/FK/índices, carga validada (contagens, órfãos, `foreign_key_check`) e 6 consultas comentadas.
 - [ ] CP3: perguntas, hipóteses e rascunho do painel
 - [ ] Entrega final: resumo executivo e vídeo do pitch (link aqui)
