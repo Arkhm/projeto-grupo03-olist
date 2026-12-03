@@ -43,7 +43,7 @@ projeto-grupo03/
 │   ├── tratados/      # pedidos_integrado.csv e itens_integrado.csv
 │   └── projeto.db     # CP2: banco SQLite (estados, pedidos, itens)
 ├── notebooks/
-│   ├── 01_extracao_integracao.ipynb   # CP1: extração, limpeza, chaves e merges validados
+│   ├── 01_extracao_integracao.ipynb   # CP1: extração, limpeza, chaves e junções (merge, join, concat)
 │   ├── 02_etl_sql.ipynb               # CP2: cria o projeto.db, valida a carga e roda as consultas
 │   └── 03_eda_visualizacao.ipynb      # (CP3)
 ├── sql/consultas.sql                  # CP2: consultas Q1–Q6 da pergunta-guia
@@ -55,7 +55,7 @@ projeto-grupo03/
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate   |   Linux/Mac: source .venv/bin/activate
+# Windows: .venv\Scripts\activate | Bash/Zsh: source .venv/bin/activate | Fish: source .venv/bin/activate.fish
 pip install -r requirements.txt
 jupyter notebook notebooks/01_extracao_integracao.ipynb   # Kernel → Restart & Run All
 jupyter notebook notebooks/02_etl_sql.ipynb               # depois do 01
@@ -79,7 +79,7 @@ Base: 95.824 pedidos entregues e avaliados.
 
 ## Status
 
-- [x] **CP1:** fontes escolhidas, extraídas e limpas; chaves harmonizadas; merges com `indicator=True` e `validate=`; linhas antes/depois e registros sem par explicados.
+- [x] **CP1:** fontes escolhidas, extraídas e limpas; chaves harmonizadas; junções (`merge` `left`/`inner`, `join` e `concat`) validadas com `indicator=True` e `validate=`; linhas antes/depois e registros sem par explicados.
 - [x] **CP2:** banco SQLite com PK/FK/índices, carga validada (contagens, órfãos, `foreign_key_check`) e 6 consultas comentadas.
 - [ ] CP3: perguntas, hipóteses e rascunho do painel
 - [ ] Entrega final: resumo executivo e vídeo do pitch (link aqui)
