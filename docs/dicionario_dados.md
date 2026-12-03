@@ -1,4 +1,4 @@
-# Dicionário de dados (versão inicial, CP1)
+# Dicionário de dados (CP1 → CP3)
 
 Tabela final: `dados/tratados/pedidos_integrado.csv` (1 linha por pedido, 99.441 linhas).
 
@@ -47,4 +47,40 @@ Diferenças de tipo em relação ao CSV:
 
 Base das análises da pergunta-guia: pedidos **entregues**, com atraso medido **e** avaliados (95.824 pedidos).
 
-*Será completado no CP3, junto com o diagrama do fluxo.*
+## VIEW final (CP3): `vw_entregas_avaliadas`
+
+Definida em `sql/view_final.sql` e criada pelo notebook 02. É a única fonte do notebook 03 e do painel: 1 linha por pedido entregue, com atraso medido e avaliado (95.824 linhas).
+
+| Coluna | Tipo | Origem | Descrição |
+|---|---|---|---|
+| order_id | texto | pedidos | Pedido (único na VIEW) |
+| order_purchase_timestamp | texto ISO | pedidos | Momento da compra |
+| mes | texto `AAAA-MM` | calculada | Mês da compra |
+| dias_ate_entregar | decimal | calculada | Entrega ao cliente − compra, em dias |
+| atraso_dias / atrasado | decimal / 0-1 | pedidos | Como na tabela `pedidos` |
+| review_score | inteiro (1–5) | pedidos | Nota da avaliação |
+| uf / estado / regiao | texto | pedidos + estados (IBGE) | UF, nome e região do cliente |
+| categoria | texto | pedidos | Categoria do 1º item |
+| qtd_itens / valor_produtos / valor_frete | inteiro / R$ / R$ | pedidos | Como na tabela `pedidos` |
+| seller_id / seller_state / seller_regiao | texto | itens (1º item) | Vendedor do 1º item, UF e região |
+| product_weight_g | decimal (g) | itens (1º item) | Peso do produto do 1º item |
+
+## Fluxo dos dados
+
+```
+dados/brutos/                                   notebooks/01_extracao_integracao.ipynb
+  olist_orders, customers, order_items,   ──►   limpeza, chaves, merge/join/concat
+  order_reviews, products, sellers,                      │
+  category_translation (CSV)                             ▼
+  ibge_estados.json (API IBGE)                  dados/tratados/
+                                                  pedidos_integrado.csv, itens_integrado.csv
+                                                         │
+                                                         ▼   notebooks/02_etl_sql.ipynb
+                                                dados/projeto.db (SQLite)
+                                                  estados ──< pedidos ──< itens
+                                                  + VIEW vw_entregas_avaliadas
+                                                  + consultas Q1–Q10 (sql/consultas.sql)
+                                                         │
+                                                         ▼   notebooks/03_eda_visualizacao.ipynb
+                                                figuras/*.png + painel_rascunho.png
+```

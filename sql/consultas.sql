@@ -131,3 +131,90 @@ WHERE p.order_status = 'delivered'
   AND i.seller_regiao IS NOT NULL
 GROUP BY rota
 ORDER BY rota;
+
+
+-- Q7. Ranking das UFs DENTRO de cada regiao (CTE + funcao de janela).
+-- RANK() OVER (PARTITION BY regiao) mostra qual estado puxa o atraso de cada
+-- regiao, e a diferenca para a media da propria regiao.
+WITH por_uf AS (
+    SELECT
+        e.regiao,
+        p.customer_state                                                      AS uf,
+        COUNT(*)                                                              AS pedidos,
+        100.0 * AVG(p.atrasado)                                               AS pct_atrasados
+    FROM pedidos p
+    JOIN estados e ON e.sigla = p.customer_state
+    WHERE p.order_status = 'delivered'
+      AND p.atraso_dias IS NOT NULL
+      AND p.review_score IS NOT NULL
+    GROUP BY e.regiao, p.customer_state
+)
+SELECT
+    regiao,
+    uf,
+    pedidos,
+    ROUND(pct_atrasados, 1)                                                   AS pct_atrasados,
+    RANK() OVER (PARTITION BY regiao ORDER BY pct_atrasados DESC)             AS posicao_na_regiao,
+    ROUND(pct_atrasados - AVG(pct_atrasados) OVER (PARTITION BY regiao), 1)   AS dif_media_regiao
+FROM por_uf
+ORDER BY regiao, posicao_na_regiao;
+
+
+-- Q8. Categorias que atrasam ACIMA da media nacional (subconsulta).
+-- Usa a VIEW final vw_entregas_avaliadas (sql/view_final.sql). A subconsulta
+-- no HAVING calcula a taxa de atraso do Brasil todo.
+SELECT
+    categoria,
+    COUNT(*)                                                                  AS pedidos,
+    ROUND(100.0 * AVG(atrasado), 1)                                           AS pct_atrasados,
+    ROUND(100.0 * AVG(atrasado)
+        - (SELECT 100.0 * AVG(atrasado) FROM vw_entregas_avaliadas), 1)       AS pontos_acima_media,
+    ROUND(AVG(review_score), 2)                                               AS nota_media
+FROM vw_entregas_avaliadas
+WHERE categoria IS NOT NULL
+GROUP BY categoria
+HAVING COUNT(*) >= 500
+   AND AVG(atrasado) > (SELECT AVG(atrasado) FROM vw_entregas_avaliadas)
+ORDER BY pct_atrasados DESC;
+
+
+-- Q9. Concentracao: poucos vendedores respondem por boa parte dos atrasos?
+-- CTE com atrasos por vendedor (1o item do pedido) + soma acumulada com janela.
+WITH atrasos_vendedor AS (
+    SELECT
+        seller_id,
+        seller_state,
+        COUNT(*)                                                              AS pedidos,
+        SUM(atrasado)                                                         AS pedidos_atrasados
+    FROM vw_entregas_avaliadas
+    WHERE seller_id IS NOT NULL
+    GROUP BY seller_id, seller_state
+)
+SELECT
+    ROW_NUMBER() OVER (ORDER BY pedidos_atrasados DESC, seller_id)            AS posicao,
+    seller_id,
+    seller_state,
+    pedidos,
+    pedidos_atrasados,
+    ROUND(100.0 * pedidos_atrasados / pedidos, 1)                             AS pct_atrasados,
+    ROUND(100.0 * SUM(pedidos_atrasados) OVER (ORDER BY pedidos_atrasados DESC, seller_id
+                                               ROWS UNBOUNDED PRECEDING)
+          / SUM(pedidos_atrasados) OVER (), 1)                                AS pct_acumulado_atrasos
+FROM atrasos_vendedor
+ORDER BY posicao
+LIMIT 20;
+
+
+-- Q10. E os pedidos que NAO entram na base? Nota por situacao do pedido.
+-- LEFT JOIN com itens: pedidos sem nenhum item (ex.: indisponivel) continuam
+-- na contagem com qtd 0, em vez de sumirem como num INNER JOIN.
+SELECT
+    p.order_status,
+    COUNT(DISTINCT p.order_id)                                                AS pedidos,
+    SUM(CASE WHEN i.order_id IS NULL THEN 1 ELSE 0 END)                       AS pedidos_sem_item,
+    ROUND(AVG(p.review_score), 2)                                             AS nota_media,
+    ROUND(100.0 * AVG(CASE WHEN p.review_score <= 2 THEN 1.0 ELSE 0 END), 1)  AS pct_nota_1_ou_2
+FROM pedidos p
+LEFT JOIN itens i ON i.order_id = p.order_id AND i.order_item_id = 1
+GROUP BY p.order_status
+ORDER BY pedidos DESC;

@@ -41,13 +41,15 @@ projeto-grupo03/
 ├── dados/
 │   ├── brutos/        # CSVs da Olist + JSON da API do IBGE
 │   ├── tratados/      # pedidos_integrado.csv e itens_integrado.csv
-│   └── projeto.db     # CP2: banco SQLite (estados, pedidos, itens)
+│   └── projeto.db     # CP2: banco SQLite (estados, pedidos, itens) + VIEW vw_entregas_avaliadas
 ├── notebooks/
 │   ├── 01_extracao_integracao.ipynb   # CP1: extração, limpeza, chaves e junções (merge, join, concat)
-│   ├── 02_etl_sql.ipynb               # CP2: cria o projeto.db, valida a carga e roda as consultas
-│   └── 03_eda_visualizacao.ipynb      # (CP3)
-├── sql/consultas.sql                  # CP2: consultas Q1–Q6 da pergunta-guia
-├── figuras/
+│   ├── 02_etl_sql.ipynb               # CP2/CP3: cria o projeto.db, a VIEW final, roda as consultas e confere com Pandas
+│   └── 03_eda_visualizacao.ipynb      # CP3: público-alvo, Big Idea, perguntas/hipóteses, EDA e rascunho do painel
+├── sql/
+│   ├── consultas.sql                  # consultas Q1–Q10 da pergunta-guia
+│   └── view_final.sql                 # VIEW vw_entregas_avaliadas (base do notebook 03)
+├── figuras/                           # CP3: gráficos em PNG + painel_rascunho.png
 └── docs/dicionario_dados.md
 ```
 
@@ -59,9 +61,10 @@ python -m venv .venv
 pip install -r requirements.txt
 jupyter notebook notebooks/01_extracao_integracao.ipynb   # Kernel → Restart & Run All
 jupyter notebook notebooks/02_etl_sql.ipynb               # depois do 01
+jupyter notebook notebooks/03_eda_visualizacao.ipynb      # depois do 02
 ```
 
-O notebook 01 lê os arquivos de `dados/brutos/` com caminhos relativos e grava o resultado em `dados/tratados/`. O 02 lê `dados/tratados/`, recria `dados/projeto.db` e executa as consultas de `sql/consultas.sql`.
+O notebook 01 lê os arquivos de `dados/brutos/` com caminhos relativos e grava o resultado em `dados/tratados/`. O 02 lê `dados/tratados/`, recria `dados/projeto.db`, cria a VIEW de `sql/view_final.sql` e executa as consultas de `sql/consultas.sql`. O 03 lê só a VIEW `vw_entregas_avaliadas` do banco e grava os gráficos em `figuras/`.
 
 ## Primeiros resultados (CP2)
 
@@ -77,9 +80,24 @@ Base: 95.824 pedidos entregues e avaliados.
 - **Categorias:** áudio (11,7%), casa_conforto (9,5%), móveis de escritório e bebês (8,0%) lideram em atraso.
 - **Distância:** quando vendedor e cliente estão em regiões diferentes, a entrega leva 16,0 dias, contra 10,4 dias na mesma região.
 
+## Perguntas, hipóteses e painel (CP3)
+
+**Público-alvo:** equipe de operações e logística da Olist.
+**Big Idea:** *cumprir o prazo vale mais do que entregar rápido: um pedido atrasado perde ~2 pontos na nota, e o atraso se concentra em rotas Sudeste → Nordeste e em poucas categorias e vendedores.*
+
+| # | Pergunta | Status provisório |
+|---|---|---|
+| P1 | O atraso derruba a nota? | ✅ confirmada (4,29 × 2,27; 8+ dias de atraso → nota ≈ 1,7) |
+| P2 | Norte e Nordeste atrasam mais? | ❔ inconclusiva (Nordeste 12,5% confirma; Norte 8,3% não) |
+| P3 | Categorias atrasam diferente, mas a nota cai parecido? | ✅ confirmada (atraso de 4,2% a 11,7%; queda da nota de 1,4 a 2,5) |
+| P4 | Vendedor e cliente em regiões diferentes atrasa mais? | ✅ confirmada (16,0 × 10,4 dias) |
+| P5 | Picos de venda pioram o atraso? | ❔ inconclusiva (Black Friday 12%, mas o pior foi mar/2018 com 18,7%) |
+
+Mais duas perguntas extras (peso do produto e pedidos com 2+ itens) estão no notebook 03. Rascunho do painel: [`figuras/painel_rascunho.png`](figuras/painel_rascunho.png).
+
 ## Status
 
 - [x] **CP1:** fontes escolhidas, extraídas e limpas; chaves harmonizadas; junções (`merge` `left`/`inner`, `join` e `concat`) validadas com `indicator=True` e `validate=`; linhas antes/depois e registros sem par explicados.
 - [x] **CP2:** banco SQLite com PK/FK/índices, carga validada (contagens, órfãos, `foreign_key_check`) e 6 consultas comentadas.
-- [ ] CP3: perguntas, hipóteses e rascunho do painel
+- [x] **CP3:** 10 consultas (JOIN, LEFT JOIN, GROUP BY/HAVING, CASE, subconsulta, CTE, funções de janela), VIEW final `vw_entregas_avaliadas`, conferência da Q1 com Pandas; público-alvo, Big Idea, 5 perguntas com hipóteses e status, análises univariada e bivariada, gráficos em `figuras/` e rascunho do painel.
 - [ ] Entrega final: resumo executivo e vídeo do pitch (link aqui)
