@@ -8,6 +8,24 @@ Data Science · Engenharia de Software · UniEVANGÉLICA · 3ª VA
 
 **Pergunta-guia:** *o atraso na entrega derruba a nota da avaliação? Em quais estados e categorias?*
 
+**Resposta curta:** sim. Um pedido atrasado perde cerca de **2 pontos** na nota (4,29 → 2,27). O atraso se concentra no **Nordeste** (AL, MA, SE), nas rotas **Sudeste → Nordeste**, em categorias como **áudio** e **casa_conforto** e em poucos vendedores.
+
+## Vídeo do pitch
+
+[Assistir ao pitch do Grupo 3 no Google Drive](https://drive.google.com/file/d/1EaLGDI76BQmfMUAVDi9e0nwHVHWDG3T9/view?usp=sharing)
+
+## Entregáveis
+
+| Entregável | Arquivo |
+|---|---|
+| Resumo executivo (1 página) | [`docs/resumo_executivo.pdf`](docs/resumo_executivo.pdf) |
+| Slides do pitch | [`docs/pitch_slides.pdf`](docs/pitch_slides.pdf) |
+| Painel final | [`figuras/painel_final.png`](figuras/painel_final.png) |
+| Diagrama do fluxo do pipeline | [`docs/fluxo_pipeline.png`](docs/fluxo_pipeline.png) |
+| Dicionário de dados | [`docs/dicionario_dados.md`](docs/dicionario_dados.md) |
+| Consultas SQL | [`sql/consultas.sql`](sql/consultas.sql) e [`sql/view_final.sql`](sql/view_final.sql) |
+| Banco SQLite | [`dados/projeto.db`](dados/projeto.db) (recriado pelo notebook 02) |
+
 ## Integrantes
 
 | Nome | Matrícula |
@@ -41,16 +59,20 @@ projeto-grupo03/
 ├── dados/
 │   ├── brutos/        # CSVs da Olist + JSON da API do IBGE
 │   ├── tratados/      # pedidos_integrado.csv e itens_integrado.csv
-│   └── projeto.db     # CP2: banco SQLite (estados, pedidos, itens) + VIEW vw_entregas_avaliadas
+│   └── projeto.db     # banco SQLite (estados, pedidos, itens) + VIEW vw_entregas_avaliadas
 ├── notebooks/
-│   ├── 01_extracao_integracao.ipynb   # CP1: extração, limpeza, chaves e junções (merge, join, concat)
-│   ├── 02_etl_sql.ipynb               # CP2/CP3: cria o projeto.db, a VIEW final, roda as consultas e confere com Pandas
-│   └── 03_eda_visualizacao.ipynb      # CP3: público-alvo, Big Idea, perguntas/hipóteses, EDA e rascunho do painel
+│   ├── 01_extracao_integracao.ipynb   # extração, limpeza, chaves e junções (merge, join, concat)
+│   ├── 02_etl_sql.ipynb               # cria o projeto.db, a VIEW final, roda as consultas e confere com Pandas
+│   └── 03_eda_visualizacao.ipynb      # perguntas/hipóteses, EDA, antes e depois, painel final e recomendações
 ├── sql/
 │   ├── consultas.sql                  # consultas Q1–Q10 da pergunta-guia
 │   └── view_final.sql                 # VIEW vw_entregas_avaliadas (base do notebook 03)
-├── figuras/                           # CP3: gráficos em PNG + painel_rascunho.png
-└── docs/dicionario_dados.md
+├── figuras/                           # gráficos em PNG + painel_final.png
+└── docs/
+    ├── dicionario_dados.md
+    ├── fluxo_pipeline.png             # diagrama do fluxo do pipeline
+    ├── resumo_executivo.pdf
+    └── pitch_slides.pdf
 ```
 
 ## Como rodar
@@ -85,7 +107,7 @@ Base: 95.824 pedidos entregues e avaliados.
 **Público-alvo:** equipe de operações e logística da Olist.
 **Big Idea:** *cumprir o prazo vale mais do que entregar rápido: um pedido atrasado perde ~2 pontos na nota, e o atraso se concentra em rotas Sudeste → Nordeste e em poucas categorias e vendedores.*
 
-| # | Pergunta | Status provisório |
+| # | Pergunta | Status |
 |---|---|---|
 | P1 | O atraso derruba a nota? | ✅ confirmada (4,29 × 2,27; 8+ dias de atraso → nota ≈ 1,7) |
 | P2 | Norte e Nordeste atrasam mais? | ❔ inconclusiva (Nordeste 12,5% confirma; Norte 8,3% não) |
@@ -93,11 +115,22 @@ Base: 95.824 pedidos entregues e avaliados.
 | P4 | Vendedor e cliente em regiões diferentes atrasa mais? | ✅ confirmada (16,0 × 10,4 dias) |
 | P5 | Picos de venda pioram o atraso? | ❔ inconclusiva (Black Friday 12%, mas o pior foi mar/2018 com 18,7%) |
 
-Mais duas perguntas extras (peso do produto e pedidos com 2+ itens) estão no notebook 03. Rascunho do painel: [`figuras/painel_rascunho.png`](figuras/painel_rascunho.png).
+Mais duas perguntas extras (peso do produto e pedidos com 2+ itens) estão no notebook 03.
+
+## Recomendações (entrega final)
+
+1. **Prometer o que dá para cumprir:** recalibrar a data prometida por rota com o histórico real. Chegar adiantado não sobe a nota; em fev–mar/2018 o prazo prometido encurtou enquanto a entrega ficou mais lenta, e o atraso chegou a 19%.
+2. **Priorizar a rota Sudeste → Nordeste** (≈ 13% de atraso): estoque ou vendedores mais perto, ou transportadora alternativa.
+3. **Acompanhar os 20 vendedores** que concentram ≈ 25% dos pedidos atrasados.
+4. **Alertar nas categorias críticas** (áudio, casa_conforto, móveis de escritório, itens de 10 kg+).
+5. **Medir o efeito** todo mês no painel (atraso e nota por rota e por vendedor).
+
+**Limitações:** correlação não é causalidade; dados de 2016–2018 de um único marketplace; categoria, vendedor e peso vêm do 1º item do pedido; pedidos não entregues ficam fora da medida de atraso.
 
 ## Status
 
 - [x] **CP1:** fontes escolhidas, extraídas e limpas; chaves harmonizadas; junções (`merge` `left`/`inner`, `join` e `concat`) validadas com `indicator=True` e `validate=`; linhas antes/depois e registros sem par explicados.
 - [x] **CP2:** banco SQLite com PK/FK/índices, carga validada (contagens, órfãos, `foreign_key_check`) e 6 consultas comentadas.
 - [x] **CP3:** 10 consultas (JOIN, LEFT JOIN, GROUP BY/HAVING, CASE, subconsulta, CTE, funções de janela), VIEW final `vw_entregas_avaliadas`, conferência da Q1 com Pandas; público-alvo, Big Idea, 5 perguntas com hipóteses e status, análises univariada e bivariada, gráficos em `figuras/` e rascunho do painel.
-- [ ] Entrega final: resumo executivo e vídeo do pitch (link aqui)
+- [x] **Entrega final:** notebook 03 com 10 gráficos (barras, barras empilhadas, histograma, dispersão, boxplot, linha), exercício de antes e depois, painel final, recomendações e limitações; diagrama do pipeline; resumo executivo e slides do pitch em `docs/`.
+- [x] Vídeo do pitch (link na seção [Vídeo do pitch](#vídeo-do-pitch))
