@@ -94,6 +94,12 @@ Definida em `sql/view_final.sql` e criada pelo notebook 02. É a única fonte do
 
 ## Fluxo dos dados
 
+Diagrama em imagem: [`fluxo_pipeline.png`](fluxo_pipeline.png).
+
+![Fluxo do pipeline](fluxo_pipeline.png)
+
+Versão em texto:
+
 ```
 dados/brutos/                                   notebooks/01_extracao_integracao.ipynb
   olist_orders, customers, order_items,   ──►   limpeza, chaves, merge/join/concat
