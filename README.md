@@ -12,7 +12,7 @@ Data Science · Engenharia de Software · UniEVANGÉLICA · 3ª VA
 
 ## Vídeo do pitch
 
-🎥 **Link:** _a definir (YouTube não listado ou Google Drive com acesso para "qualquer pessoa com o link")_
+[Assistir ao pitch do Grupo 3 no Google Drive](https://drive.google.com/file/d/1EaLGDI76BQmfMUAVDi9e0nwHVHWDG3T9/view?usp=sharing)
 
 ## Entregáveis
 
@@ -133,4 +133,4 @@ Mais duas perguntas extras (peso do produto e pedidos com 2+ itens) estão no no
 - [x] **CP2:** banco SQLite com PK/FK/índices, carga validada (contagens, órfãos, `foreign_key_check`) e 6 consultas comentadas.
 - [x] **CP3:** 10 consultas (JOIN, LEFT JOIN, GROUP BY/HAVING, CASE, subconsulta, CTE, funções de janela), VIEW final `vw_entregas_avaliadas`, conferência da Q1 com Pandas; público-alvo, Big Idea, 5 perguntas com hipóteses e status, análises univariada e bivariada, gráficos em `figuras/` e rascunho do painel.
 - [x] **Entrega final:** notebook 03 com 10 gráficos (barras, barras empilhadas, histograma, dispersão, boxplot, linha), exercício de antes e depois, painel final, recomendações e limitações; diagrama do pipeline; resumo executivo e slides do pitch em `docs/`.
-- [ ] Vídeo do pitch (link na seção [Vídeo do pitch](#vídeo-do-pitch))
+- [x] Vídeo do pitch (link na seção [Vídeo do pitch](#vídeo-do-pitch))
